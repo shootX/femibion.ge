@@ -37,6 +37,7 @@
   ],
   "exclude": [
     "node_modules",
-    "lib/cycle-math.test.ts"
+    "lib/cycle-math.test.ts",
+    "lib/seo.test.ts"
   ]
 }

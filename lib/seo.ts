@@ -56,18 +56,16 @@ function shortenTitle(title: string, max: number): string {
   return result || title.split(' ')[0] || title
 }
 
-// Brand is appended only when the whole title still fits. Otherwise the
-// previous slice left a dangling "|" or stopped mid-phrase.
+// Shorten first, then append the brand if the result still has room. Before,
+// a shortened title never got the brand ("ბრექსტონ-ჰიქსის შეკუმშვები").
 export function pageTitle(raw: string): { absolute: string } {
   const core = stripBrandSuffix(normalizeTitle(raw))
   if (!core) return { absolute: 'Femibion Georgia' }
 
-  const hasBrand = /femibion/i.test(core)
-  if (!hasBrand) {
-    if (core.length + SUFFIX_LONG.length <= MAX_TITLE) return { absolute: `${core}${SUFFIX_LONG}` }
-    if (core.length + SUFFIX_SHORT.length <= MAX_TITLE) return { absolute: `${core}${SUFFIX_SHORT}` }
+  const fitted = core.length <= MAX_TITLE ? core : shortenTitle(core, MAX_TITLE)
+  if (!/femibion/i.test(fitted)) {
+    if (fitted.length + SUFFIX_LONG.length <= MAX_TITLE) return { absolute: `${fitted}${SUFFIX_LONG}` }
+    if (fitted.length + SUFFIX_SHORT.length <= MAX_TITLE) return { absolute: `${fitted}${SUFFIX_SHORT}` }
   }
-
-  if (core.length <= MAX_TITLE) return { absolute: core }
-  return { absolute: shortenTitle(core, MAX_TITLE) }
+  return { absolute: fitted }
 }

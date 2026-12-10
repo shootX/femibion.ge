@@ -11,11 +11,12 @@ import { LEGAL_ENTITY } from '@/lib/legal'
 export const revalidate = 86400
 
 const CANONICAL = 'https://femibion.ge/terms'
+const TITLE = pageTitle('წესები და პირობები: მიწოდება, დაბრუნება, გადახდა')
 const DESCRIPTION =
-  'Femibion Georgia-ს წესები და პირობები: მიწოდება, დაბრუნება და გადახდა საქართველოში.'
+  'მიწოდების, შეცვლა-დაბრუნებისა და გადახდის პირობები femibion.ge-ზე: თბილისში მიწოდება უფასოა, რეგიონებში 15 ₾, გადახდა მიწოდებისას. გამყიდველის რეკვიზიტები და კონტაქტი.'
 
 export const metadata: Metadata = {
-  title: pageTitle('წესები და პირობები'),
+  title: TITLE,
   description: DESCRIPTION,
   alternates: {
     canonical: CANONICAL,
@@ -23,7 +24,7 @@ export const metadata: Metadata = {
   },
   robots: { index: true, follow: true },
   openGraph: {
-    title: 'წესები და პირობები | Femibion Georgia',
+    title: TITLE.absolute,
     description: DESCRIPTION,
     url: CANONICAL,
     type: 'website',
@@ -32,7 +33,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'წესები და პირობები | Femibion Georgia',
+    title: TITLE.absolute,
     description: DESCRIPTION,
   },
 }

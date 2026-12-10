@@ -6,7 +6,7 @@ import { ArrowRight, Calculator, Check } from 'lucide-react'
 import { getSiteTexts } from '@/lib/texts'
 import { getImagePaths } from '@/lib/images-server'
 import { Footer } from '@/components/femibion/footer'
-import { getProductByPageSlug, productJsonLd, type ProductPageSlug } from '@/lib/product-pages'
+import { getProductByPageSlug, productJsonLd, productPrice, type ProductPageSlug } from '@/lib/product-pages'
 import { pageTitle } from '@/lib/seo'
 import { MetaViewContent } from '@/components/femibion/meta-view-content'
 import { SiteBreadcrumbs } from '@/components/femibion/site-breadcrumbs'
@@ -17,11 +17,16 @@ import { cn } from '@/lib/utils'
 const BASE_URL = 'https://femibion.ge'
 
 /** Stage and dose per pack; the dose wording comes from the site's own FAQ (data/faq.json). */
-const PACK_FACTS: Record<ProductPageSlug, { range: string; stage: string; dose: string; other: ProductPageSlug; otherNote: string }> = {
+const PACK_FACTS: Record<
+  ProductPageSlug,
+  { range: string; stage: string; dose: string; keyFact: string; metaTitle: string; other: ProductPageSlug; otherNote: string }
+> = {
   'femibion-1': {
     range: 'დაგეგმვა – მე-12 კვირა',
     stage: 'დაგეგმვიდან მე-12 კვირამდე',
     dose: '1 ტაბლეტი დღეში',
+    keyFact: '800 მკგ ფოლატი (Metafolin®)',
+    metaTitle: 'დაგეგმვა და I ტრიმესტრი, 800 მკგ ფოლატი',
     other: 'femibion-2',
     otherNote: 'მე-13 კვირიდან გადადი Femibion 2-ზე: დამატებით შეიცავს DHA ომეგა-3-ს.',
   },
@@ -29,6 +34,8 @@ const PACK_FACTS: Record<ProductPageSlug, { range: string; stage: string; dose: 
     range: 'მე-13 კვირა – ლაქტაცია',
     stage: 'მე-13 კვირიდან ლაქტაციის ბოლომდე',
     dose: '1 ტაბლეტი და 1 კაფსულა დღეში',
+    keyFact: '200 მგ DHA ომეგა-3',
+    metaTitle: 'II–III ტრიმესტრი და ლაქტაცია, 200 მგ DHA',
     other: 'femibion-1',
     otherNote: 'ჯერ ორსულობას გეგმავ ან პირველ ტრიმესტრში ხარ? შენთვის Femibion 1-ია.',
   },
@@ -41,13 +48,16 @@ export async function productPageMetadata(slug: ProductPageSlug): Promise<Metada
   }
 
   const canonical = `${BASE_URL}/${slug}`
-  const titled = pageTitle(`${product.name} — ${product.subtitle}`)
+  const facts = PACK_FACTS[slug]
+  const titled = pageTitle(`${product.name} — ${facts.metaTitle}`)
   const title = titled.absolute
+  // Dose, key ingredient, stage and price are all shown on the page itself.
+  const description = `${product.name}: ${facts.dose}, ${facts.keyFact}, ${facts.stage}. ფასი ${productPrice(product, slug)} ₾, თბილისში მიწოდება უფასოა, გადახდა მიწოდებისას.`
   const image = product.image.startsWith('http') ? product.image : `${BASE_URL}${product.image}`
 
   return {
     title: titled,
-    description: product.description,
+    description,
     alternates: {
       canonical,
       languages: { ka: canonical, 'x-default': canonical },
@@ -55,7 +65,7 @@ export async function productPageMetadata(slug: ProductPageSlug): Promise<Metada
     robots: { index: true, follow: true },
     openGraph: {
       title,
-      description: product.description,
+      description,
       url: canonical,
       type: 'website',
       locale: 'ka_GE',
@@ -65,7 +75,7 @@ export async function productPageMetadata(slug: ProductPageSlug): Promise<Metada
     twitter: {
       card: 'summary_large_image',
       title,
-      description: product.description,
+      description,
       images: [image],
     },
   }
