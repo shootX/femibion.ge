@@ -10,8 +10,9 @@ import { PageIntro } from '@/components/femibion/page-intro'
 
 export const revalidate = 3600
 
-const BLOG_TITLE = pageTitle('ბლოგი')
-const BLOG_DESCRIPTION = 'Femibion — სტატიები ორსულობის, ვიტამინებისა და დედის ჯანმრთელობის შესახებ.'
+const BLOG_TITLE = pageTitle('ბლოგი ორსულობაზე: დაგეგმვა და ვიტამინები')
+const BLOG_DESCRIPTION =
+  'სტატიები ორსულობის დაგეგმვაზე, ფოლატსა და DHA-ზე, ტრიმესტრებსა და ლაქტაციაზე. სტატიები ექიმის კონსულტაციას არ ცვლის.'
 
 export const metadata: Metadata = {
   title: BLOG_TITLE,
@@ -61,7 +62,7 @@ export default async function BlogPage() {
     name: 'Femibion Georgia ბლოგი',
     url: 'https://femibion.ge/blog',
     inLanguage: 'ka-GE',
-    publisher: { '@type': 'Organization', name: 'Femibion Georgia', url: 'https://femibion.ge' },
+    publisher: { '@id': 'https://femibion.ge/#organization' },
     blogPost: posts.map((post) => ({
       '@type': 'BlogPosting',
       headline: post.title,

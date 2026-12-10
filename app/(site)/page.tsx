@@ -9,10 +9,28 @@ import { Footer } from '@/components/femibion/footer'
 import { FaqSection } from '@/components/femibion/faq-section'
 import { StructuredData } from '@/components/femibion/structured-data'
 import { SeoContent } from '@/components/femibion/seo-content'
+import { getProductByPageSlug, productPrice } from '@/lib/product-pages'
 
 export const revalidate = 3600
 
-export const metadata: Metadata = {
+// Prices come from the product data, so the snippet follows admin price edits.
+export async function generateMetadata(): Promise<Metadata> {
+  const [f1, f2] = await Promise.all([getProductByPageSlug('femibion-1'), getProductByPageSlug('femibion-2')])
+  const prices = [
+    f1 ? `Femibion 1 — ${productPrice(f1, 'femibion-1')} ₾` : null,
+    f2 ? `Femibion 2 — ${productPrice(f2, 'femibion-2')} ₾` : null,
+  ].filter(Boolean)
+  const description = [
+    'Femibion — პრენატალური ვიტამინები ორსულობის დაგეგმვის, ორსულობისა და ლაქტაციის პერიოდისთვის.',
+    prices.length ? `${prices.join(', ')}.` : '',
+    'თბილისში მიწოდება უფასოა.',
+  ]
+    .filter(Boolean)
+    .join(' ')
+  return { ...HOME_METADATA, description }
+}
+
+const HOME_METADATA: Metadata = {
   alternates: {
     canonical: 'https://femibion.ge',
     languages: {

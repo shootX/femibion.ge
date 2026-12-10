@@ -96,6 +96,27 @@ export function StageFinder({ hero, pregnancy }: { hero: HeroTexts; pregnancy: P
               გადახდა მიწოდებისას
             </li>
           </ul>
+          {/* Below lg the finder and its product card sit under the fold, so phones
+              see the prices and an order button right under the heading. */}
+          {first && second && (
+            <div className="rise mt-1 flex w-full flex-wrap items-center gap-x-4 gap-y-2 lg:hidden" style={{ ['--i' as string]: 3 }}>
+              <p className="flex flex-wrap items-center gap-x-2 text-[15.5px] font-semibold tabular-nums">
+                <Link href="/femibion-1" className="inline-block py-1 hover:text-primary">
+                  {first.name} — {first.price} ₾
+                </Link>
+                <span className="text-muted-foreground" aria-hidden>
+                  ·
+                </span>
+                <Link href="/femibion-2" className="inline-block py-1 hover:text-primary">
+                  {second.name} — {second.price} ₾
+                </Link>
+              </p>
+              <a href="#order" className="btn-primary min-h-11 px-5">
+                <ShoppingBag className="h-[18px] w-[18px]" aria-hidden />
+                შეკვეთა
+              </a>
+            </div>
+          )}
         </div>
 
         <div className="grid gap-4 lg:grid-cols-[1.1fr_1fr]">
@@ -246,7 +267,8 @@ function Recommendation({
               alt={i + 1 === stage ? `${pack.name} შეფუთვა` : ''}
               fill
               sizes="230px"
-              priority
+              // Preload only the pack shown on first paint; the other one loads lazily.
+              priority={i + 1 === stage}
               data-hidden={i + 1 !== stage}
               className="pack-img object-contain mix-blend-multiply"
             />

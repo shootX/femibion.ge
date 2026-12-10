@@ -11,11 +11,17 @@ import { pageTitle } from '@/lib/seo'
 
 export const revalidate = 86400
 
+const FAQ_DESCRIPTION =
+  'პასუხები Femibion 1 და Femibion 2-ის მიღებაზე, შემადგენლობაზე (გლუტენი, ლაქტოზა, ჟელატინი, ალერგენები), შენახვასა და ვარგისიანობაზე.'
+
 export async function generateMetadata(): Promise<Metadata> {
   const faq = await getFaqData()
+  // The H1 stays the admin-edited faq.title; the snippet names the products
+  // and the topics the answers cover.
+  const title = pageTitle(`Femibion 1 და 2: ${faq.title}`)
   return {
-    title: pageTitle(faq.title),
-    description: faq.description,
+    title,
+    description: FAQ_DESCRIPTION,
     alternates: {
       canonical: 'https://femibion.ge/faq',
       languages: {
@@ -28,8 +34,8 @@ export async function generateMetadata(): Promise<Metadata> {
       follow: true,
     },
     openGraph: {
-      title: `${faq.title} | Femibion Georgia`,
-      description: faq.description,
+      title: title.absolute,
+      description: FAQ_DESCRIPTION,
       url: 'https://femibion.ge/faq',
       type: 'website',
       locale: 'ka_GE',
@@ -46,8 +52,8 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${faq.title} | Femibion Georgia`,
-      description: faq.description,
+      title: title.absolute,
+      description: FAQ_DESCRIPTION,
       images: ['/images/og-image.jpg'],
     },
   }

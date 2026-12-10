@@ -5,8 +5,16 @@ import { pageSlugForProduct, type ProductPageSlug } from '@/lib/product-slug'
 
 export { pageSlugForProduct, type ProductPageSlug }
 
-const PRICE_VALID_UNTIL = `${new Date().getFullYear() + 1}-12-31`
 const BASE_URL = 'https://femibion.ge'
+
+// Delivery as /terms and the buy box state it: Tbilisi free in 1–3 working days,
+// regions 15 ₾ in 3–7 days. Google reads DefinedRegion.addressRegion only for the
+// US, Australia and Japan, so Georgia is one destination: up to 15 ₾, 1–7 days.
+const SHIPPING_MAX_GEL = 15
+
+export function productPrice(product: Product, slug: ProductPageSlug): number {
+  return product.price ?? (slug === 'femibion-1' ? 100 : 140)
+}
 
 export async function getProductByPageSlug(slug: ProductPageSlug): Promise<Product | null> {
   const products = await getActiveProducts()
@@ -25,7 +33,6 @@ export function productJsonLd(product: Product, slug: ProductPageSlug) {
     '@id': `${url}#product`,
     name: product.name,
     sku,
-    mpn: `${sku}-GE`,
     description: product.description,
     image: [image],
     brand: { '@type': 'Brand', name: 'Femibion' },
@@ -36,28 +43,21 @@ export function productJsonLd(product: Product, slug: ProductPageSlug) {
       url,
       availability: product.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
       itemCondition: 'https://schema.org/NewCondition',
-      price: product.price ?? (slug === 'femibion-1' ? 100 : 140),
+      price: productPrice(product, slug),
       priceCurrency: 'GEL',
-      priceValidUntil: PRICE_VALID_UNTIL,
       seller: { '@id': `${BASE_URL}/#organization` },
       shippingDetails: {
         '@type': 'OfferShippingDetails',
-        shippingRate: { '@type': 'MonetaryAmount', value: 0, currency: 'GEL' },
+        shippingRate: { '@type': 'MonetaryAmount', maxValue: SHIPPING_MAX_GEL, currency: 'GEL' },
         shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'GE' },
         deliveryTime: {
           '@type': 'ShippingDeliveryTime',
           handlingTime: { '@type': 'QuantitativeValue', minValue: 0, maxValue: 1, unitCode: 'DAY' },
-          transitTime: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 3, unitCode: 'DAY' },
+          transitTime: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 7, unitCode: 'DAY' },
         },
       },
-      hasMerchantReturnPolicy: {
-        '@type': 'MerchantReturnPolicy',
-        applicableCountry: 'GE',
-        returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
-        merchantReturnDays: 3,
-        returnMethod: 'https://schema.org/ReturnByMail',
-        refundType: 'https://schema.org/FullRefund',
-      },
+      // No hasMerchantReturnPolicy: /terms gives return fees but no return
+      // window or refund type. Add it back once /terms states both.
     },
   }
 }
