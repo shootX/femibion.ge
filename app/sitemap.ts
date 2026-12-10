@@ -39,12 +39,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date()
 
   try {
-    const [posts, privacy, faqUpdated, productsUpdated, productCopyUpdated] = await Promise.all([
+    const [posts, privacy, faqUpdated, productsUpdated, productCopyUpdated, termsUpdated] = await Promise.all([
       getBlogPosts(),
       getPrivacyPolicy(),
       fileMtime('data/faq.json'),
       fileMtime('data/products.json'),
       fileMtime('components/femibion/product-info.tsx'),
+      fileMtime('app/(site)/terms/page.tsx'),
     ])
 
     const seenSlugs = new Set<string>()
@@ -94,7 +95,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       { url: `${BASE_URL}/blog`, lastModified: blogUpdated, changeFrequency: 'weekly', priority: 0.8 },
       { url: `${BASE_URL}/faq`, lastModified: faqUpdated ?? now, changeFrequency: 'monthly', priority: 0.6 },
       { url: `${BASE_URL}/privacy`, lastModified: privacyUpdated, changeFrequency: 'monthly', priority: 0.5 },
-      { url: `${BASE_URL}/terms`, lastModified: now, changeFrequency: 'monthly', priority: 0.5 },
+      { url: `${BASE_URL}/terms`, lastModified: termsUpdated ?? now, changeFrequency: 'monthly', priority: 0.5 },
       ...blogPages,
       ...expertPages,
     ]

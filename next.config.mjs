@@ -47,6 +47,12 @@ const nextConfig = {
     return [
       ...pages.map((source) => ({ source, headers: htmlCache })),
       {
+        // Self-hosted fonts were served with max-age=0, so every visit revalidated
+        // ~118 KB. Rename the file when a font changes: browsers keep it a year.
+        source: '/fonts/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+      },
+      {
         source: '/sitemap.xml',
         headers: [
           { key: 'Cache-Control', value: 'no-cache, must-revalidate' },
